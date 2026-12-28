@@ -28,14 +28,12 @@ export const TASKBAR: Record<Role, NavItem[]> = {
     { label: "Home", href: "/home", icon: "home" },
     { label: "Prayer", href: "/prayer", icon: "prayer" },
     { label: "Summaries", href: "/care", icon: "heart-handshake" },
-    { label: "LEAD", href: "/notes", icon: "book-open" },
     { label: "More", href: "/more", icon: "grid" },
   ],
   LEADER: [
     { label: "Home", href: "/home", icon: "home" },
     { label: "Prayer", href: "/prayer", icon: "prayer" },
     { label: "Summaries", href: "/care", icon: "heart-handshake" },
-    { label: "LEAD", href: "/notes", icon: "book-open" },
     { label: "More", href: "/more", icon: "grid" },
   ],
   MEMBER: [

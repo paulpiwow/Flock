@@ -14,7 +14,6 @@ export const HOME_TILES: Record<Role, FeatureTile[]> = {
   ADMIN: [
     { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "From your CGLs" },
     { label: "Spiritual Summaries", href: "/care", icon: "heart-handshake", desc: "Per-guy notes" },
-    { label: "LEAD", href: "/notes", icon: "book-open", desc: "This week's passage" },
     { label: "Verses", href: "/verse", icon: "sparkle", desc: "For your CGLs" },
     { label: "Trends", href: "/trends", icon: "trending-up", desc: "Attendance health" },
     { label: "Attendance", href: "/attendance", icon: "check-square", desc: "All-hall roster" },
@@ -22,7 +21,6 @@ export const HOME_TILES: Record<Role, FeatureTile[]> = {
   LEADER: [
     { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "Your guys + send up" },
     { label: "Spiritual Summaries", href: "/care", icon: "heart-handshake", desc: "Log check-ins" },
-    { label: "LEAD", href: "/notes", icon: "book-open", desc: "This week's passage" },
     { label: "Verses", href: "/verse", icon: "sparkle", desc: "For you & your guys" },
   ],
   MEMBER: [
