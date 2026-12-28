@@ -19,10 +19,26 @@ async function hallFromCode(code: unknown): Promise<Hall | null> {
 }
 
 /**
+ * RS allowlist — comma-separated emails in the RS_EMAILS env var. Any account
+ * whose email is on this list is auto-promoted to ADMIN (RS) on login, so RSs
+ * are made by editing one env var instead of running a script. We only ever
+ * upgrade from the list, never demote — removing someone stays deliberate.
+ */
+function isRsEmail(email: string): boolean {
+  const allow = (process.env.RS_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return allow.includes(email.trim().toLowerCase());
+}
+
+/**
  * Resolve the signed-in Supabase user to our app User row, creating it on
- * first login (id mirrors the Supabase auth uid). New users bind to a hall via
- * the join code they entered at signup; without a valid code they are PENDING
- * (hallId null) and see nothing until they join. Returns null if signed out.
+ * first login (id mirrors the Supabase auth uid). Only CGLs and RSs log in, so
+ * a brand-new signup defaults to LEADER (CGL) — pending until the RS approves —
+ * while allowlisted emails become ADMIN (RS). Students never sign in; the RS
+ * creates them as no-login roster records. New users bind to a hall via the
+ * join code they entered at signup. Returns null if signed out.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
@@ -36,7 +52,17 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     where: { id: authUser.id },
     include: { hall: true, group: true },
   });
-  if (existing) return existing;
+  if (existing) {
+    // Auto-promote allowlisted RS accounts (upgrade only — never demote).
+    if (existing.role !== "ADMIN" && isRsEmail(authUser.email)) {
+      return prisma.user.update({
+        where: { id: existing.id },
+        data: { role: "ADMIN" },
+        include: { hall: true, group: true },
+      });
+    }
+    return existing;
+  }
 
   // First login for this account — create the app User row.
   const username =
@@ -52,7 +78,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
         id: authUser.id,
         email: authUser.email,
         username,
-        role: "MEMBER",
+        role: isRsEmail(authUser.email) ? "ADMIN" : "LEADER",
         hallId: hall?.id ?? null,
       },
       include: { hall: true, group: true },

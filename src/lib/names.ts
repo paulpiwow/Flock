@@ -9,7 +9,8 @@ import { z } from "zod";
  */
 
 export type Named = {
-  username: string;
+  // Null for no-login student roster records; those always have a real name.
+  username: string | null;
   firstName: string | null;
   lastName: string | null;
 };
@@ -26,9 +27,11 @@ export function hasRealName(u: Named): boolean {
   return !!u.firstName?.trim() && !!u.lastName?.trim();
 }
 
-/** "First Last" when known, else the username. */
+/** "First Last" when known, else the username (student records always have a real name). */
 export function displayName(u: Named): string {
-  return hasRealName(u) ? `${u.firstName!.trim()} ${u.lastName!.trim()}` : u.username;
+  return hasRealName(u)
+    ? `${u.firstName!.trim()} ${u.lastName!.trim()}`
+    : u.username ?? "Unnamed";
 }
 
 /** Last word of a string (for parsing a username like "Ty Jenkins" or "bean"). */
@@ -39,7 +42,7 @@ function lastWord(s: string): string {
 
 /** Last name in its original case: the column when set, else the username's last word. */
 export function displayLastName(u: Named): string {
-  return u.lastName?.trim() || lastWord(u.username);
+  return u.lastName?.trim() || lastWord(u.username ?? "");
 }
 
 /** Lowercased last name for "alphabetize by last name" ordering. */

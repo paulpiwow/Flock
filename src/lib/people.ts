@@ -206,6 +206,7 @@ export async function passwordResetLink(
     select: { email: true, ...NAME_SELECT },
   });
   if (!target) throw new Error("Person not found on this hall.");
+  if (!target.email) throw new Error("This person has no login to reset.");
 
   const tokenHash = await createRecoveryToken(target.email);
   if (!tokenHash) {

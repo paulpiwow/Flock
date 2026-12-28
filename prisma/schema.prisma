@@ -60,11 +60,16 @@ model Hall {
   prayerRequests   PrayerRequest[]
 }
 
-/// A person on the hall. `id` mirrors the Supabase auth user id.
+/// A person on the hall. RS/CGL rows mirror the Supabase auth uid; no-login
+/// student roster records (role MEMBER) get a generated id and no email.
 model User {
-  id        String   @id // = Supabase auth uid
-  email     String   @unique // must end in @liberty.edu
-  username  String
+  // Supabase auth uid for CGL/RS logins; a generated cuid for no-login student
+  // roster records (created by the RS, they never sign in).
+  id        String   @id @default(cuid())
+  // The login address (ends in @liberty.edu). Null for no-login students.
+  email     String?  @unique
+  // Derived from the email at signup. Null for no-login students.
+  username  String?
   role      Role     @default(MEMBER)
   // False disables access without deleting history (e.g. end-of-year, removed).
   isActive  Boolean  @default(true)

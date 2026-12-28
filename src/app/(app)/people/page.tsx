@@ -131,7 +131,7 @@ export default async function PeoplePage() {
           </h2>
           <ul className="divide-y divide-border rounded-card border border-flock-300 bg-surface">
             {pending.map((p) => (
-              <Row key={p.id} name={p.name} subtitle={p.email}>
+              <Row key={p.id} name={p.name} subtitle={p.email ?? undefined}>
                 <Approve id={p.id} />
                 <RowActions label={p.name}>
                   <EditNameButton {...p} />
