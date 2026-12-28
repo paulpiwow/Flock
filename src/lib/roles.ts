@@ -27,20 +27,22 @@ export const TASKBAR: Record<Role, NavItem[]> = {
   ADMIN: [
     { label: "Home", href: "/home", icon: "home" },
     { label: "Prayer", href: "/prayer", icon: "prayer" },
+    { label: "Attendance", href: "/attendance", icon: "check-square" },
     { label: "Summaries", href: "/care", icon: "heart-handshake" },
     { label: "More", href: "/more", icon: "grid" },
   ],
   LEADER: [
     { label: "Home", href: "/home", icon: "home" },
     { label: "Prayer", href: "/prayer", icon: "prayer" },
+    { label: "Attendance", href: "/group", icon: "check-square" },
     { label: "Summaries", href: "/care", icon: "heart-handshake" },
     { label: "More", href: "/more", icon: "grid" },
   ],
   MEMBER: [
     { label: "Home", href: "/home", icon: "home" },
     { label: "Prayer", href: "/prayer", icon: "prayer" },
-    { label: "Verse", href: "/verse", icon: "sparkle" },
     { label: "Attendance", href: "/attendance", icon: "check-square" },
+    { label: "Verse", href: "/verse", icon: "sparkle" },
     { label: "Resources", href: "/resources", icon: "link" },
   ],
 };
