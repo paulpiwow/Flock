@@ -259,3 +259,60 @@ export async function getHallGroups(user: ActiveUser) {
     name: groupLabel(g.leader, g.name),
   }));
 }
+
+/** RS-only: present counts for every group across every week (attendance history). */
+export async function getAttendanceHistory(user: ActiveUser) {
+  if (user.role !== "ADMIN") throw new Error("Admin only.");
+  const hallId = user.hallId;
+
+  const [groups, present, taken] = await Promise.all([
+    prisma.group.findMany({
+      where: { hallId },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, leader: { select: NAME_SELECT } },
+    }),
+    prisma.attendanceRecord.groupBy({
+      by: ["weekId", "groupId"],
+      where: { hallId, status: "PRESENT" },
+      _count: true,
+    }),
+    prisma.attendanceRecord.groupBy({
+      by: ["weekId", "groupId"],
+      where: { hallId },
+      _count: true,
+    }),
+  ]);
+
+  // Only weeks that actually have attendance, oldest → newest.
+  const weekIds = [...new Set(taken.map((t) => t.weekId))];
+  const weekRows = await prisma.week.findMany({
+    where: { id: { in: weekIds } },
+    orderBy: { index: "asc" },
+    select: { id: true, index: true, date: true },
+  });
+  const weeks = weekRows.map((w) => ({ id: w.id, index: w.index, date: w.date }));
+
+  const presentMap = new Map<string, number>();
+  for (const p of present) if (p.groupId) presentMap.set(`${p.weekId}|${p.groupId}`, p._count);
+  const takenSet = new Set<string>();
+  for (const t of taken) if (t.groupId) takenSet.add(`${t.weekId}|${t.groupId}`);
+
+  const groupRows = groups.map((g) => ({
+    id: g.id,
+    name: groupLabel(g.leader, g.name),
+    // present count per week, or null when attendance wasn't taken for this group that week
+    byWeek: Object.fromEntries(
+      weeks.map((w) => [
+        w.id,
+        takenSet.has(`${w.id}|${g.id}`) ? (presentMap.get(`${w.id}|${g.id}`) ?? 0) : null,
+      ]),
+    ) as Record<string, number | null>,
+  }));
+
+  // Hall total present per week (footer row).
+  const totals: Record<string, number> = {};
+  for (const w of weeks)
+    totals[w.id] = present.filter((p) => p.weekId === w.id).reduce((s, p) => s + p._count, 0);
+
+  return { weeks, groups: groupRows, totals };
+}

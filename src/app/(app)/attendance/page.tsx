@@ -9,7 +9,7 @@ import {
 import { SelfCheckInCard } from "@/components/SelfCheckInCard";
 import { isCheckInOpen } from "@/lib/checkin";
 import { cn } from "@/lib/cn";
-import { displayName } from "@/lib/names";
+import { byLastName, displayName } from "@/lib/names";
 
 export default async function AttendancePage({
   searchParams,
@@ -51,6 +51,12 @@ export default async function AttendancePage({
     getHallGroups(user),
   ]);
 
+  // One combined roster, alphabetized by last name, each flagged present or not.
+  const roster = [
+    ...attended.map((s) => ({ ...s, present: true })),
+    ...absent.map((s) => ({ ...s, present: false })),
+  ].sort(byLastName);
+
   return (
     <section className="space-y-5">
       <div>
@@ -75,22 +81,25 @@ export default async function AttendancePage({
         ))}
       </div>
 
-      {/* Absentees first — the short, important list */}
-      <RosterBlock
-        title="Did NOT attend"
-        count={absent.length}
-        names={absent.map(displayName)}
-        tone="absent"
-      />
-      <RosterBlock
-        title="Attended"
-        count={attended.length}
-        names={attended.map(displayName)}
-        tone="present"
-      />
+      {/* One bar per student — red = not here yet, turns white when present */}
+      <ul className="space-y-1.5">
+        {roster.map((s) => (
+          <li
+            key={s.id}
+            className={cn(
+              "rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
+              s.present
+                ? "border border-border bg-white text-foreground"
+                : "bg-absent text-white",
+            )}
+          >
+            {displayName(s)}
+          </li>
+        ))}
+      </ul>
 
       <p className="text-center text-xs text-muted">
-        {total} student{total === 1 ? "" : "s"}
+        {attended.length} of {total} present
         {groupId ? " in this group" : " on the hall"}
       </p>
     </section>
@@ -121,43 +130,3 @@ function FilterTab({
   );
 }
 
-function RosterBlock({
-  title,
-  count,
-  names,
-  tone,
-}: {
-  title: string;
-  count: number;
-  names: string[];
-  tone: "present" | "absent";
-}) {
-  return (
-    <div className="rounded-card border border-border bg-surface p-4 shadow-sm">
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-        <span
-          className={cn(
-            "rounded-full px-2 py-0.5 text-xs font-bold",
-            tone === "absent"
-              ? "bg-absent/10 text-absent"
-              : "bg-flock-100 text-flock-700",
-          )}
-        >
-          {count}
-        </span>
-      </div>
-      {names.length === 0 ? (
-        <p className="text-xs text-muted">None.</p>
-      ) : (
-        <ul className="divide-y divide-border">
-          {names.map((n) => (
-            <li key={n} className="py-1.5 text-sm text-foreground">
-              {n}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}

@@ -37,6 +37,7 @@ export const MORE_TILES: Record<Role, FeatureTile[]> = {
     { label: "CGL Picker", href: "/picker", icon: "disc", desc: "Spin the wheel" },
     { label: "People", href: "/people", icon: "user-round", desc: "Promote CGLs" },
     { label: "Group Maker", href: "/draft", icon: "shuffle", desc: "Assign groups" },
+    { label: "Attendance History", href: "/history", icon: "calendar", desc: "Past weeks by group" },
     { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
     { label: "Notifications", href: "/notifications", icon: "bell", desc: "Turn push on/off" },
     { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
