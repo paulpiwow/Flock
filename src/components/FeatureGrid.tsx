@@ -12,10 +12,24 @@ export function FeatureGrid({
 }) {
   const colClass =
     cols === 1 ? "grid-cols-1" : cols === 3 ? "grid-cols-3" : "grid-cols-2";
+  // Single-column tiles read better as a horizontal row (icon beside text).
+  const horizontal = cols === 1;
   return (
     <div className={cn("grid gap-3", colClass)}>
       {tiles.map((tile) => {
-        const inner = (
+        const inner = horizontal ? (
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-flock-100 text-flock-700">
+              <Icon name={tile.icon} className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-foreground">
+                {tile.label}
+              </span>
+              <span className="block text-xs text-muted">{tile.desc}</span>
+            </span>
+          </div>
+        ) : (
           <>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-flock-100 text-flock-700">
               <Icon name={tile.icon} className="h-5 w-5" />
