@@ -33,20 +33,17 @@ export const HOME_TILES: Record<Role, FeatureTile[]> = {
 // Overflow grid behind the "More" tab (RS/CGL only).
 export const MORE_TILES: Record<Role, FeatureTile[]> = {
   ADMIN: [
-    { label: "CGL Status", href: "/hub", icon: "list-checks", desc: "Who's on track" },
     { label: "CGL Picker", href: "/picker", icon: "disc", desc: "Spin the wheel" },
     { label: "People", href: "/people", icon: "user-round", desc: "Promote CGLs" },
     { label: "Group Maker", href: "/draft", icon: "shuffle", desc: "Assign groups" },
     { label: "Attendance History", href: "/history", icon: "calendar", desc: "Past weeks by group" },
     { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
-    { label: "Notifications", href: "/notifications", icon: "bell", desc: "Turn push on/off" },
     { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
   ],
   LEADER: [
     { label: "Attendance", href: "/group", icon: "users", desc: "Your ~7 guys" },
     { label: "CGL Picker", href: "/picker", icon: "disc", desc: "Spin the wheel" },
     { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
-    { label: "Notifications", href: "/notifications", icon: "bell", desc: "Turn push on/off" },
     { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
   ],
   MEMBER: [],
