@@ -13,9 +13,9 @@ export type FeatureTile = {
 export const HOME_TILES: Record<Role, FeatureTile[]> = {
   ADMIN: [
     { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "From your CGLs" },
-    { label: "Spiritual Summaries", href: "/care", icon: "heart-handshake", desc: "Per-guy notes" },
-    { label: "Verses", href: "/verse", icon: "sparkle", desc: "For your CGLs" },
     { label: "Attendance", href: "/attendance", icon: "check-square", desc: "All-hall roster" },
+    { label: "Spiritual Summaries", href: "/care", icon: "heart-handshake", desc: "Per-guy notes" },
+    { label: "More", href: "/more", icon: "grid", desc: "Everything else" },
   ],
   LEADER: [
     { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "Your guys + send up" },
@@ -37,6 +37,7 @@ export const MORE_TILES: Record<Role, FeatureTile[]> = {
     { label: "People", href: "/people", icon: "user-round", desc: "Promote CGLs" },
     { label: "Group Maker", href: "/draft", icon: "shuffle", desc: "Assign groups" },
     { label: "Attendance History", href: "/history", icon: "calendar", desc: "Past weeks by group" },
+    { label: "Verses", href: "/verse", icon: "sparkle", desc: "For your CGLs" },
     { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
     { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
   ],
