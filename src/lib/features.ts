@@ -19,8 +19,9 @@ export const HOME_TILES: Record<Role, FeatureTile[]> = {
   ],
   LEADER: [
     { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "Your guys + send up" },
+    { label: "Attendance", href: "/group", icon: "check-square", desc: "Your ~7 guys" },
     { label: "Spiritual Summaries", href: "/care", icon: "heart-handshake", desc: "Log check-ins" },
-    { label: "Verses", href: "/verse", icon: "sparkle", desc: "For you & your guys" },
+    { label: "More", href: "/more", icon: "grid", desc: "Everything else" },
   ],
   MEMBER: [
     { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "Send to your CGL" },
@@ -42,8 +43,8 @@ export const MORE_TILES: Record<Role, FeatureTile[]> = {
     { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
   ],
   LEADER: [
-    { label: "Attendance", href: "/group", icon: "users", desc: "Your ~7 guys" },
     { label: "CGL Picker", href: "/picker", icon: "disc", desc: "Spin the wheel" },
+    { label: "Verses", href: "/verse", icon: "sparkle", desc: "For you & your guys" },
     { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
     { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
   ],
