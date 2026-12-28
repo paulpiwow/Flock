@@ -1,11 +1,30 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireActiveUser } from "@/lib/auth";
+import { setHallCode } from "@/lib/hall";
 import { normalizeCode } from "@/lib/codes";
 
 export type JoinState = { error?: string };
+
+export type SetCodeState = { error?: string; saved?: number; code?: string };
+
+/** RS sets/rotates their hall's join code (the code new CGLs sign up with). */
+export async function setJoinCodeAction(
+  _prev: SetCodeState,
+  formData: FormData,
+): Promise<SetCodeState> {
+  const user = await requireActiveUser();
+  try {
+    const code = await setHallCode(user, String(formData.get("code") ?? ""));
+    revalidatePath("/join-code");
+    return { saved: Date.now(), code };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Couldn't save." };
+  }
+}
 
 /** Bind the current (pending) user to a hall using its join code. */
 export async function joinHall(

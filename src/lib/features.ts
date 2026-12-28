@@ -31,7 +31,8 @@ export const HOME_TILES: Record<Role, FeatureTile[]> = {
 export const MORE_TILES: Record<Role, FeatureTile[]> = {
   ADMIN: [
     { label: "CGL Picker", href: "/picker", icon: "disc", desc: "Spin the wheel" },
-    { label: "People", href: "/people", icon: "user-round", desc: "Promote CGLs" },
+    { label: "People", href: "/people", icon: "user-round", desc: "Students & CGLs" },
+    { label: "Join Code", href: "/join-code", icon: "ticket", desc: "Code CGLs sign up with" },
     { label: "Group Maker", href: "/draft", icon: "shuffle", desc: "Assign groups" },
     { label: "Attendance History", href: "/history", icon: "calendar", desc: "Past weeks by group" },
     { label: "Verses", href: "/verse", icon: "sparkle", desc: "For your CGLs" },

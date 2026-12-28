@@ -14,6 +14,7 @@ import {
   ListChecks,
   Shuffle,
   Sparkles,
+  Ticket,
   TrendingUp,
   UserRound,
   Users,
@@ -40,6 +41,7 @@ const ICONS: Record<string, LucideIcon> = {
   prayer: HandHeart,
   bell: Bell,
   key: KeyRound,
+  ticket: Ticket,
 };
 
 export function Icon({
