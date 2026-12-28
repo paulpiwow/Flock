@@ -2,11 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { requireActiveUser } from "@/lib/auth";
-import {
-  getMyGuysWithNotes,
-  getRecentCareNotes,
-  getHallStudentsWithNotes,
-} from "@/lib/care";
+import { getMyGuysWithNotes, getHallStudentsWithNotes } from "@/lib/care";
 import { displayName, groupLabel } from "@/lib/names";
 
 function fmtDate(d: Date | null) {
@@ -60,50 +56,12 @@ export default async function CarePage() {
     );
   }
 
-  // --- RS: activity feed + Beacon + browse all ---
-  const [recent, students] = await Promise.all([
-    getRecentCareNotes(user),
-    getHallStudentsWithNotes(user),
-  ]);
+  // --- RS: browse all students ---
+  const students = await getHallStudentsWithNotes(user);
 
   return (
     <section className="space-y-6">
       <h1 className="text-xl font-bold text-flock-800">Spiritual Summaries</h1>
-
-      {/* Recent activity */}
-      <div>
-        <h2 className="mb-2 text-sm font-semibold text-foreground">
-          Recent activity
-        </h2>
-        {recent.length === 0 ? (
-          <p className="text-sm text-muted">No summaries yet.</p>
-        ) : (
-          <ul className="space-y-2">
-            {recent.map((n) => (
-              <li key={n.id}>
-                <Link
-                  href={`/care/${n.student.id}`}
-                  className="block rounded-card border border-border bg-surface p-3 shadow-sm active:bg-flock-50"
-                >
-                  <div className="mb-0.5 flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-foreground">
-                      {displayName(n.student)}
-                    </span>
-                  </div>
-                  <p className="line-clamp-2 text-xs text-muted">{n.body}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">
-                    {n.author ? displayName(n.author) : "—"} ·{" "}
-                    {new Date(n.createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
 
       {/* Browse all students */}
       <div>
