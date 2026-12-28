@@ -8,10 +8,12 @@ export function FeatureGrid({
   cols = 2,
 }: {
   tiles: FeatureTile[];
-  cols?: 2 | 3;
+  cols?: 1 | 2 | 3;
 }) {
+  const colClass =
+    cols === 1 ? "grid-cols-1" : cols === 3 ? "grid-cols-3" : "grid-cols-2";
   return (
-    <div className={cn("grid gap-3", cols === 3 ? "grid-cols-3" : "grid-cols-2")}>
+    <div className={cn("grid gap-3", colClass)}>
       {tiles.map((tile) => {
         const inner = (
           <>

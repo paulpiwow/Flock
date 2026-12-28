@@ -80,8 +80,8 @@ export default async function HomePage() {
       {/* Push notifications opt-in (shows only where supported) */}
       <NotificationsToggle />
 
-      {/* Launcher grid — students get a single row of three */}
-      <FeatureGrid tiles={HOME_TILES[role]} cols={role === "MEMBER" ? 3 : 2} />
+      {/* Launcher grid — students get a single stacked column */}
+      <FeatureGrid tiles={HOME_TILES[role]} cols={role === "MEMBER" ? 1 : 2} />
     </section>
   );
 }
