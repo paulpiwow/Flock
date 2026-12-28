@@ -60,6 +60,7 @@ export async function getPeople(user: ActiveUser) {
       },
       select: {
         id: true,
+        groupId: true,
         ...NAME_SELECT,
         group: {
           select: { name: true, leader: { select: NAME_SELECT } },
@@ -79,13 +80,24 @@ export async function getPeople(user: ActiveUser) {
     }),
     prisma.group.findMany({
       where: { hallId: user.hallId },
-      select: { id: true, leaderId: true },
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        leaderId: true,
+        leader: { select: NAME_SELECT },
+      },
     }),
   ]);
 
   const leadsAGroup = new Set(
     groups.filter((g) => g.leaderId).map((g) => g.leaderId as string),
   );
+
+  // CGL groups the RS can drop a student into.
+  const groupOptions = groups
+    .map((g) => ({ id: g.id, label: groupLabel(g.leader, g.name) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 
   // Each row carries the display name plus the raw first/last (for the RS
   // edit-name sheet's prefill).
@@ -105,9 +117,63 @@ export async function getPeople(user: ActiveUser) {
     })),
     students: [...students].sort(byLastName).map((s) => ({
       ...person(s),
+      groupId: s.groupId,
       groupName: s.group ? groupLabel(s.group.leader, s.group.name) : null,
     })),
+    groupOptions,
   };
+}
+
+/** RS adds a no-login student to the hall roster, optionally into a CGL's group. */
+export async function addStudent(
+  user: ActiveUser,
+  firstName: string,
+  lastName: string,
+  groupId?: string | null,
+) {
+  assertAdmin(user);
+  const gid = await resolveHallGroup(user.hallId, groupId);
+  await prisma.user.create({
+    data: {
+      firstName,
+      lastName,
+      role: "MEMBER",
+      hallId: user.hallId,
+      groupId: gid,
+      // RS-created and pre-approved — they never sign in, so there's no gate.
+      approvedAt: new Date(),
+    },
+  });
+}
+
+/** RS moves a student into a CGL's group (null = unassign). Hall-scoped. */
+export async function assignStudent(
+  user: ActiveUser,
+  studentId: string,
+  groupId: string | null,
+) {
+  assertAdmin(user);
+  const student = await prisma.user.findFirst({
+    where: { id: studentId, hallId: user.hallId, role: "MEMBER" },
+    select: { id: true },
+  });
+  if (!student) throw new Error("Student not found on this hall.");
+  const gid = await resolveHallGroup(user.hallId, groupId);
+  await prisma.user.update({ where: { id: student.id }, data: { groupId: gid } });
+}
+
+/** Validate a group id belongs to the hall; returns the id or null. */
+async function resolveHallGroup(
+  hallId: string,
+  groupId?: string | null,
+): Promise<string | null> {
+  if (!groupId) return null;
+  const group = await prisma.group.findFirst({
+    where: { id: groupId, hallId },
+    select: { id: true },
+  });
+  if (!group) throw new Error("That group isn't on your hall.");
+  return group.id;
 }
 
 /** RS approves a pending signup on their hall — grants access. */

@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
-import { ArrowDownRight, Check, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowDownRight, Check, Trash2, X } from "lucide-react";
 import { requireActiveUser } from "@/lib/auth";
 import { getPeople } from "@/lib/people";
 import { ResetLinkButton } from "@/components/ResetLinkButton";
 import { EditNameButton } from "@/components/EditNameButton";
 import { RowActions } from "@/components/RowActions";
+import { AddStudentForm } from "@/components/AddStudentForm";
+import { AssignGroupSelect } from "@/components/AssignGroupSelect";
 import {
-  promoteToCglAction,
   demoteToStudentAction,
   approveUserAction,
   removeUserAction,
@@ -58,21 +59,6 @@ function Remove({ id }: { id: string }) {
   );
 }
 
-function MakeCgl({ id }: { id: string }) {
-  return (
-    <form action={promoteToCglAction}>
-      <input type="hidden" name="id" value={id} />
-      <button
-        type="submit"
-        className="flex items-center gap-1 rounded-lg border border-flock-300 bg-flock-50 px-2.5 py-1.5 text-xs font-semibold text-flock-800 hover:bg-flock-100"
-      >
-        <UserPlus className="h-3.5 w-3.5" aria-hidden />
-        Make CGL
-      </button>
-    </form>
-  );
-}
-
 function Demote({ id }: { id: string }) {
   return (
     <form action={demoteToStudentAction}>
@@ -112,7 +98,7 @@ export default async function PeoplePage() {
   const user = await requireActiveUser();
   if (user.role !== "ADMIN") redirect("/home");
 
-  const { pending, admins, cgls, students } = await getPeople(user);
+  const { pending, admins, cgls, students, groupOptions } = await getPeople(user);
 
   return (
     <section className="space-y-6">
@@ -204,29 +190,30 @@ export default async function PeoplePage() {
         <h2 className="mb-2 text-sm font-semibold text-foreground">
           Students ({students.length})
         </h2>
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
-          {students.map((s) => (
-            <Row
-              key={s.id}
-              name={s.name}
-              subtitle={s.groupName ?? "No group"}
-            >
-              <RowActions label={s.name}>
-                <EditNameButton {...s} />
-                <ResetLinkButton id={s.id} />
-                <MakeCgl id={s.id} />
-                <Remove id={s.id} />
-              </RowActions>
-            </Row>
-          ))}
-        </ul>
+        <AddStudentForm groups={groupOptions} />
+        {students.length === 0 ? (
+          <p className="text-sm text-muted">No students yet — add one above.</p>
+        ) : (
+          <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+            {students.map((s) => (
+              <Row key={s.id} name={s.name}>
+                <AssignGroupSelect
+                  studentId={s.id}
+                  groupId={s.groupId}
+                  groups={groupOptions}
+                />
+                <RowActions label={s.name}>
+                  <EditNameButton {...s} />
+                  <Remove id={s.id} />
+                </RowActions>
+              </Row>
+            ))}
+          </ul>
+        )}
         <p className="mt-2 text-[11px] text-muted">
-          Making a CGL creates a new group for them to lead — draft their guys
-          in with the Group Maker. Tap <span className="font-medium">⋯</span> on a
-          row for more: <span className="font-medium">Name</span> fixes how
-          someone shows up across Flock, and{" "}
-          <span className="font-medium">Reset</span> makes a one-time
-          password-reset link you can text to someone who&apos;s locked out.
+          Add students by name and pick each one&apos;s group — that assigns them
+          to that CGL. Students don&apos;t log in; their CGL marks their
+          attendance and writes their notes.
         </p>
       </div>
     </section>

@@ -9,6 +9,8 @@ import {
   removeUser,
   passwordResetLink,
   renameUser,
+  addStudent,
+  assignStudent,
 } from "@/lib/people";
 import { siteOrigin } from "@/lib/site";
 import { fullNameSchema } from "@/lib/names";
@@ -72,6 +74,42 @@ export async function promoteToCglAction(formData: FormData): Promise<void> {
 // RS accounts are provisioned out-of-band via scripts/set-role.js (a fresh RS
 // signs up with their hall code, then is promoted once by command). There's no
 // in-app "make an RS" — role-granting stays deliberate.
+
+export type AddStudentState = { error?: string; added?: number };
+
+/** RS adds a student to the roster by name (no login), optionally into a group. */
+export async function addStudentAction(
+  _prev: AddStudentState,
+  formData: FormData,
+): Promise<AddStudentState> {
+  const user = await requireActiveUser();
+  const parsed = fullNameSchema.safeParse({
+    firstName: formData.get("firstName"),
+    lastName: formData.get("lastName"),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Enter a first and last name." };
+  }
+  const groupId = String(formData.get("groupId") ?? "") || null;
+  try {
+    await addStudent(user, parsed.data.firstName, parsed.data.lastName, groupId);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Couldn't add student." };
+  }
+  revalidatePath("/people");
+  revalidatePath("/draft");
+  return { added: Date.now() };
+}
+
+/** RS assigns a student to a CGL's group (empty = unassign). */
+export async function assignStudentAction(formData: FormData): Promise<void> {
+  const user = await requireActiveUser();
+  const id = String(formData.get("id") ?? "");
+  const groupId = String(formData.get("groupId") ?? "") || null;
+  if (id) await assignStudent(user, id, groupId);
+  revalidatePath("/people");
+  revalidatePath("/draft");
+}
 
 export async function approveUserAction(formData: FormData): Promise<void> {
   const user = await requireActiveUser();
