@@ -2,7 +2,6 @@ import { requireActiveUser } from "@/lib/auth";
 import {
   getLeaderVerses,
   getGroupVerses,
-  getStudentVerses,
   getMyLedGroup,
 } from "@/lib/verses";
 import {
@@ -14,27 +13,6 @@ import { VerseManager } from "@/components/VerseManager";
 
 export default async function VersePage() {
   const user = await requireActiveUser();
-
-  // --- Student: the verses their CGL set for the group ---
-  if (user.role === "MEMBER") {
-    const verses = await getStudentVerses(user);
-    return (
-      <section className="space-y-4">
-        <div>
-          <h1 className="text-xl font-bold text-flock-800">Memory Verses</h1>
-          <p className="text-sm text-muted">From your CGL — memorize these.</p>
-        </div>
-        <VerseList
-          verses={verses}
-          emptyText={
-            user.groupId
-              ? "Your CGL hasn't set any verses yet."
-              : "You're not in a group yet — your RS will place you."
-          }
-        />
-      </section>
-    );
-  }
 
   // --- RS: manage the verses for the hall's CGLs ---
   if (user.role === "ADMIN") {

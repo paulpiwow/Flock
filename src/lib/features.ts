@@ -23,11 +23,8 @@ export const HOME_TILES: Record<Role, FeatureTile[]> = {
     { label: "Spiritual Summaries", href: "/care", icon: "heart-handshake", desc: "Log check-ins" },
     { label: "More", href: "/more", icon: "grid", desc: "Everything else" },
   ],
-  MEMBER: [
-    { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "Send to your CGL" },
-    { label: "Memory Verse", href: "/verse", icon: "sparkle", desc: "Verse of the week" },
-    { label: "More", href: "/more", icon: "grid", desc: "Resources & account" },
-  ],
+  // Students don't log in — no home screen.
+  MEMBER: [],
 };
 
 // Overflow grid behind the "More" tab (RS/CGL only).
@@ -47,8 +44,5 @@ export const MORE_TILES: Record<Role, FeatureTile[]> = {
     { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
     { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
   ],
-  MEMBER: [
-    { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
-    { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
-  ],
+  MEMBER: [],
 };

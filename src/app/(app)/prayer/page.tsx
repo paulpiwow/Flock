@@ -67,63 +67,36 @@ export default async function PrayerPage() {
   }
 
   // --- CGL: their guys' requests + send one up to the RS ---
-  if (user.role === "LEADER") {
-    return (
-      <section className="space-y-6">
-        <h1 className="text-xl font-bold text-flock-800">Prayer Requests</h1>
-
-        <div>
-          <h2 className="mb-2 text-sm font-semibold text-foreground">
-            From your guys
-          </h2>
-          <RequestList
-            items={received}
-            showAuthor
-            empty="No prayer requests from your guys yet."
-          />
-        </div>
-
-        <div>
-          <h2 className="mb-2 text-sm font-semibold text-foreground">
-            Send a request up
-          </h2>
-          <PrayerRequestForm sendTo={sendTo ?? "your RS"} />
-        </div>
-
-        {sent.length > 0 && (
-          <div>
-            <h2 className="mb-2 text-sm font-semibold text-foreground">
-              Sent to your RS
-            </h2>
-            <RequestList items={sent} showAuthor={false} empty="" />
-          </div>
-        )}
-      </section>
-    );
-  }
-
-  // --- Student: send a request to their CGL + see what they've sent ---
   return (
     <section className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-flock-800">Prayer Requests</h1>
-        <p className="text-sm text-muted">
-          Send a request to {sendTo ?? "your CGL"}
-        </p>
-      </div>
-
-      <PrayerRequestForm sendTo={sendTo ?? "your CGL"} />
+      <h1 className="text-xl font-bold text-flock-800">Prayer Requests</h1>
 
       <div>
         <h2 className="mb-2 text-sm font-semibold text-foreground">
-          Your requests
+          From your guys
         </h2>
         <RequestList
-          items={sent}
-          showAuthor={false}
-          empty="You haven't sent any prayer requests yet."
+          items={received}
+          showAuthor
+          empty="No prayer requests from your guys yet."
         />
       </div>
+
+      <div>
+        <h2 className="mb-2 text-sm font-semibold text-foreground">
+          Send a request up
+        </h2>
+        <PrayerRequestForm sendTo={sendTo ?? "your RS"} />
+      </div>
+
+      {sent.length > 0 && (
+        <div>
+          <h2 className="mb-2 text-sm font-semibold text-foreground">
+            Sent to your RS
+          </h2>
+          <RequestList items={sent} showAuthor={false} empty="" />
+        </div>
+      )}
     </section>
   );
 }

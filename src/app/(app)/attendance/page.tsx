@@ -1,13 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
-import {
-  getAllHallAttendance,
-  getHallGroups,
-  getSelfAttendance,
-} from "@/lib/attendance";
-import { SelfCheckInCard } from "@/components/SelfCheckInCard";
-import { isCheckInOpen } from "@/lib/checkin";
+import { getAllHallAttendance, getHallGroups } from "@/lib/attendance";
 import { cn } from "@/lib/cn";
 import { byLastName, displayName } from "@/lib/names";
 
@@ -20,29 +14,6 @@ export default async function AttendancePage({
 
   // CGLs manage attendance from their group screen.
   if (user.role === "LEADER") redirect("/group");
-
-  // --- Student: self-check-in ---
-  if (user.role === "MEMBER") {
-    const { week, group, record } = await getSelfAttendance(user);
-    return (
-      <section className="space-y-4">
-        <h1 className="text-xl font-bold text-flock-800">Attendance</h1>
-        {week ? (
-          <SelfCheckInCard
-            passageRef={week.passageRef}
-            groupName={group?.name ?? null}
-            leaderName={group?.leader ? displayName(group.leader) : null}
-            hasGroup={!!user.groupId}
-            open={isCheckInOpen()}
-            selfReported={!!record?.selfReportedAt}
-            confirmedStatus={record?.confirmedAt ? record.status : null}
-          />
-        ) : (
-          <p className="text-sm text-muted">No meeting is set up yet.</p>
-        )}
-      </section>
-    );
-  }
 
   // --- RS: all-hall view ---
   const { group: groupId } = await searchParams;

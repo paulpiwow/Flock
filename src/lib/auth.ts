@@ -113,6 +113,9 @@ export async function requireUser(): Promise<CurrentUser> {
 export async function requireActiveUser(): Promise<ActiveUser> {
   const user = await requireUser();
   if (!user.isActive) redirect("/");
+  // Students have no login in the leaders-only app. A MEMBER with a live session
+  // (e.g. a demoted CGL) gets a friendly "leaders only" screen, not the app.
+  if (user.role === "MEMBER") redirect("/leaders-only");
   if (!user.hall || !user.hallId) redirect("/join");
   // Bound to a hall but the RS hasn't approved them yet — no access. RSs (ADMIN)
   // are the approvers, so they're exempt from the gate.

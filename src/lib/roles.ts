@@ -38,12 +38,8 @@ export const TASKBAR: Record<Role, NavItem[]> = {
     { label: "Summaries", href: "/care", icon: "heart-handshake" },
     { label: "More", href: "/more", icon: "grid" },
   ],
-  MEMBER: [
-    { label: "Home", href: "/home", icon: "home" },
-    { label: "Prayer", href: "/prayer", icon: "prayer" },
-    { label: "Verse", href: "/verse", icon: "sparkle" },
-    { label: "More", href: "/more", icon: "grid" },
-  ],
+  // Students don't log in — no taskbar.
+  MEMBER: [],
 };
 
 export function isAtLeast(role: Role, min: Role): boolean {
