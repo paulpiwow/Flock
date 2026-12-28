@@ -44,25 +44,6 @@ async function requireGroupManage(user: ActiveUser, groupId: string) {
   return group;
 }
 
-/** Verses for a specific group (for the CGL's management view). */
-export async function getGroupVerses(user: ActiveUser, groupId: string) {
-  await requireGroupManage(user, groupId);
-  return prisma.memoryVerse.findMany({
-    where: { hallId: user.hallId, groupId, audience: "GROUP" },
-    orderBy: { createdAt: "desc" },
-    include: { author: { select: NAME_SELECT } },
-  });
-}
-
-/** The verses a student should memorize = their own group's verses. */
-export async function getStudentVerses(user: ActiveUser) {
-  if (!user.groupId) return [];
-  return prisma.memoryVerse.findMany({
-    where: { hallId: user.hallId, groupId: user.groupId, audience: "GROUP" },
-    orderBy: { createdAt: "desc" },
-  });
-}
-
 /** RS adds a verse for the hall's CGLs. */
 export async function addLeaderVerse(
   user: ActiveUser,
@@ -91,46 +72,6 @@ export async function addLeaderVerse(
       {
         title: "New memory verse",
         body: `${reference.trim()} — from your RS.`,
-        url: "/verse",
-      },
-    );
-  } catch {
-    /* push is non-fatal */
-  }
-
-  return created;
-}
-
-/** CGL (or RS) adds a verse for a group's members. */
-export async function addGroupVerse(
-  user: ActiveUser,
-  groupId: string,
-  reference: string,
-  text: string,
-) {
-  await requireGroupManage(user, groupId);
-  const created = await prisma.memoryVerse.create({
-    data: {
-      hallId: user.hallId,
-      audience: "GROUP",
-      groupId,
-      reference: reference.trim(),
-      text: text.trim(),
-      authorId: user.id,
-    },
-  });
-
-  // Notify the group's members. Best-effort.
-  try {
-    const members = await prisma.user.findMany({
-      where: { hallId: user.hallId, groupId, role: "MEMBER", isActive: true },
-      select: { id: true },
-    });
-    await sendPushToUsers(
-      members.map((m) => m.id),
-      {
-        title: "New memory verse",
-        body: `${reference.trim()} — from your CGL.`,
         url: "/verse",
       },
     );

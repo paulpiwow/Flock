@@ -92,43 +92,6 @@ export async function getCurrentWeek(hallId: string) {
   }
 }
 
-/** The student's own group + their record for the current week (self-check-in). */
-export async function getSelfAttendance(user: ActiveUser) {
-  const week = await getCurrentWeek(user.hallId);
-  if (!week || !user.groupId) return { week, group: null, record: null };
-
-  const [group, record] = await Promise.all([
-    prisma.group.findFirst({
-      where: { id: user.groupId, hallId: user.hallId },
-      include: { leader: { select: NAME_SELECT } },
-    }),
-    prisma.attendanceRecord.findUnique({
-      where: { weekId_studentId: { weekId: week.id, studentId: user.id } },
-    }),
-  ]);
-  return { week, group, record };
-}
-
-/** Student taps "I'm here" — pre-fills their record for the CGL to confirm. */
-export async function selfCheckIn(user: ActiveUser) {
-  const week = await getCurrentWeek(user.hallId);
-  if (!week) throw new Error("No active week to check in for.");
-
-  await prisma.attendanceRecord.upsert({
-    where: { weekId_studentId: { weekId: week.id, studentId: user.id } },
-    create: {
-      hallId: user.hallId,
-      weekId: week.id,
-      studentId: user.id,
-      groupId: user.groupId,
-      status: "PRESENT",
-      selfReportedAt: new Date(),
-    },
-    // Don't override a CGL's confirmed record; just stamp the self-report.
-    update: { selfReportedAt: new Date() },
-  });
-}
-
 /** Assert the user may manage this group (its CGL, or an RS on the same hall). */
 async function requireGroupAccess(user: ActiveUser, groupId: string) {
   const group = await prisma.group.findFirst({

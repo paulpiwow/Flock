@@ -207,32 +207,6 @@ export async function removeUser(user: ActiveUser, targetId: string) {
   });
 }
 
-/** Promote a student to CGL and give them a new group to lead. */
-export async function promoteToCgl(user: ActiveUser, studentId: string) {
-  assertAdmin(user);
-  const student = await prisma.user.findFirst({
-    where: { id: studentId, hallId: user.hallId, role: "MEMBER" },
-    select: { id: true, ...NAME_SELECT },
-  });
-  if (!student) throw new Error("Student not found on this hall.");
-
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: student.id },
-      data: { role: "LEADER", groupId: null },
-    }),
-    prisma.group.create({
-      data: {
-        hallId: user.hallId,
-        name: groupLabel(student),
-        leaderId: student.id,
-      },
-    }),
-  ]);
-}
-
-// RS accounts are provisioned via scripts/set-role.js (out-of-band), not in-app.
-
 /** Demote a CGL or co-RS back to student. Their group is freed / deleted if empty. */
 export async function demoteToStudent(user: ActiveUser, targetId: string) {
   assertAdmin(user);

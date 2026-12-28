@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveUser } from "@/lib/auth";
-import { addLeaderVerse, addGroupVerse, deleteVerse } from "@/lib/verses";
+import { addLeaderVerse, deleteVerse } from "@/lib/verses";
 import { lookupVerse as lookupVerseText } from "@/lib/bible";
 
 export type VerseState = { ok?: boolean; error?: string };
@@ -45,30 +45,6 @@ export async function addLeaderVerseAction(
   }
   try {
     await addLeaderVerse(user, parsed.data.reference, parsed.data.text);
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : "Could not save." };
-  }
-  revalidatePath("/verse");
-  return { ok: true };
-}
-
-/** CGL adds a verse for their group's members. */
-export async function addGroupVerseAction(
-  _prev: VerseState,
-  formData: FormData,
-): Promise<VerseState> {
-  const user = await requireActiveUser();
-  const groupId = String(formData.get("groupId") ?? "");
-  if (!groupId) return { error: "Missing group." };
-  const parsed = verseSchema.safeParse({
-    reference: formData.get("reference"),
-    text: formData.get("text"),
-  });
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
-  }
-  try {
-    await addGroupVerse(user, groupId, parsed.data.reference, parsed.data.text);
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Could not save." };
   }

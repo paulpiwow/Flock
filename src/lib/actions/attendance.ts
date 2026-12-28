@@ -2,17 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { requireActiveUser } from "@/lib/auth";
-import { selfCheckIn, confirmGroupAttendance } from "@/lib/attendance";
+import { confirmGroupAttendance } from "@/lib/attendance";
 
 export type ConfirmState = { ok?: boolean; error?: string };
-
-/** Student taps "I'm here". */
-export async function selfCheckInAction(): Promise<void> {
-  const user = await requireActiveUser();
-  await selfCheckIn(user);
-  revalidatePath("/attendance");
-  revalidatePath("/home");
-}
 
 /** CGL confirms their group's roster. `present` = ids of everyone who came. */
 export async function confirmAttendanceAction(

@@ -1,13 +1,6 @@
 import { requireActiveUser } from "@/lib/auth";
-import {
-  getLeaderVerses,
-  getGroupVerses,
-  getMyLedGroup,
-} from "@/lib/verses";
-import {
-  addLeaderVerseAction,
-  addGroupVerseAction,
-} from "@/lib/actions/verses";
+import { getLeaderVerses } from "@/lib/verses";
+import { addLeaderVerseAction } from "@/lib/actions/verses";
 import { VerseList } from "@/components/VerseList";
 import { VerseManager } from "@/components/VerseManager";
 
@@ -34,46 +27,19 @@ export default async function VersePage() {
     );
   }
 
-  // --- CGL: memorize the RS's verses + set their group's verses ---
-  const led = await getMyLedGroup(user);
-  const [leaderVerses, groupVerses] = await Promise.all([
-    getLeaderVerses(user),
-    led ? getGroupVerses(user, led.id) : Promise.resolve([]),
-  ]);
+  // --- CGL: memorize the RS's verses ---
+  const leaderVerses = await getLeaderVerses(user);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div>
         <h1 className="text-xl font-bold text-flock-800">Memory Verses</h1>
+        <p className="text-sm text-muted">From your RS — memorize these.</p>
       </div>
-
-      <div>
-        <h2 className="mb-2 text-sm font-semibold text-foreground">
-          For you to memorize
-        </h2>
-        <VerseList
-          verses={leaderVerses}
-          emptyText="Your RS hasn't set any verses yet."
-        />
-      </div>
-
-      <div>
-        <h2 className="mb-2 text-sm font-semibold text-foreground">
-          Your group&apos;s verses
-        </h2>
-        {led ? (
-          <VerseManager
-            verses={groupVerses}
-            addAction={addGroupVerseAction}
-            groupId={led.id}
-            emptyText="Set a verse for your guys to memorize."
-          />
-        ) : (
-          <p className="text-sm text-muted">
-            You&apos;re not leading a group yet.
-          </p>
-        )}
-      </div>
+      <VerseList
+        verses={leaderVerses}
+        emptyText="Your RS hasn't set any verses yet."
+      />
     </section>
   );
 }

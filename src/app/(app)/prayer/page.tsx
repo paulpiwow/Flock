@@ -66,28 +66,15 @@ export default async function PrayerPage() {
     );
   }
 
-  // --- CGL: their guys' requests + send one up to the RS ---
+  // --- CGL: send a request up to the RS ---
   return (
     <section className="space-y-6">
-      <h1 className="text-xl font-bold text-flock-800">Prayer Requests</h1>
-
       <div>
-        <h2 className="mb-2 text-sm font-semibold text-foreground">
-          From your guys
-        </h2>
-        <RequestList
-          items={received}
-          showAuthor
-          empty="No prayer requests from your guys yet."
-        />
+        <h1 className="text-xl font-bold text-flock-800">Prayer Requests</h1>
+        <p className="text-sm text-muted">Send a request up to {sendTo ?? "your RS"}</p>
       </div>
 
-      <div>
-        <h2 className="mb-2 text-sm font-semibold text-foreground">
-          Send a request up
-        </h2>
-        <PrayerRequestForm sendTo={sendTo ?? "your RS"} />
-      </div>
+      <PrayerRequestForm sendTo={sendTo ?? "your RS"} />
 
       {sent.length > 0 && (
         <div>
