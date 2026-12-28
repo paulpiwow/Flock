@@ -41,9 +41,8 @@ export const TASKBAR: Record<Role, NavItem[]> = {
   MEMBER: [
     { label: "Home", href: "/home", icon: "home" },
     { label: "Prayer", href: "/prayer", icon: "prayer" },
-    { label: "Attendance", href: "/attendance", icon: "check-square" },
     { label: "Verse", href: "/verse", icon: "sparkle" },
-    { label: "Resources", href: "/resources", icon: "link" },
+    { label: "More", href: "/more", icon: "grid" },
   ],
 };
 

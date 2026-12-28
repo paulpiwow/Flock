@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireActiveUser } from "@/lib/auth";
 import { HOME_TILES } from "@/lib/features";
 import { ROLE_LABEL, type Role } from "@/lib/roles";
@@ -81,27 +80,8 @@ export default async function HomePage() {
       {/* Push notifications opt-in (shows only where supported) */}
       <NotificationsToggle />
 
-      {/* Launcher grid */}
-      <FeatureGrid tiles={HOME_TILES[role]} />
-
-      {/* Students have no More tab — give them a way to their settings. */}
-      {role === "MEMBER" && (
-        <div className="flex items-center justify-center gap-4 text-xs font-medium text-muted">
-          <Link
-            href="/notifications"
-            className="underline-offset-2 hover:text-flock-700 hover:underline"
-          >
-            Notification settings
-          </Link>
-          <span aria-hidden>·</span>
-          <Link
-            href="/account"
-            className="underline-offset-2 hover:text-flock-700 hover:underline"
-          >
-            Change password
-          </Link>
-        </div>
-      )}
+      {/* Launcher grid — students get a single row of three */}
+      <FeatureGrid tiles={HOME_TILES[role]} cols={role === "MEMBER" ? 3 : 2} />
     </section>
   );
 }

@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { cn } from "@/lib/cn";
 import type { FeatureTile } from "@/lib/features";
 
-export function FeatureGrid({ tiles }: { tiles: FeatureTile[] }) {
+export function FeatureGrid({
+  tiles,
+  cols = 2,
+}: {
+  tiles: FeatureTile[];
+  cols?: 2 | 3;
+}) {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className={cn("grid gap-3", cols === 3 ? "grid-cols-3" : "grid-cols-2")}>
       {tiles.map((tile) => {
         const inner = (
           <>

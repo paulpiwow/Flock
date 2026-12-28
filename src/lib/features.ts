@@ -26,8 +26,7 @@ export const HOME_TILES: Record<Role, FeatureTile[]> = {
   MEMBER: [
     { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "Send to your CGL" },
     { label: "Memory Verse", href: "/verse", icon: "sparkle", desc: "Verse of the week" },
-    { label: "Attendance", href: "/attendance", icon: "check-square", desc: "Check in Wednesday" },
-    { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
+    { label: "More", href: "/more", icon: "grid", desc: "Resources & account" },
   ],
 };
 
@@ -48,5 +47,8 @@ export const MORE_TILES: Record<Role, FeatureTile[]> = {
     { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
     { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
   ],
-  MEMBER: [],
+  MEMBER: [
+    { label: "Resources", href: "/resources", icon: "link", desc: "Handy links" },
+    { label: "Account", href: "/account", icon: "key", desc: "Change your password" },
+  ],
 };
