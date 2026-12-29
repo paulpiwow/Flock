@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActiveUser } from "@/lib/auth";
-import { NAME_SELECT, byLastName, displayName, groupLabel, type Named } from "@/lib/names";
+import { NAME_SELECT, byLastName, displayName, displayLastFirst, groupLabel, type Named } from "@/lib/names";
 
 /**
  * Attendance data layer — the ONE place attendance is read/written. Every
@@ -121,7 +121,7 @@ export async function getGroupRoster(user: ActiveUser, groupId: string) {
 
   const roster = [...group.members].sort(byLastName).map((m) => ({
     id: m.id,
-    name: displayName(m),
+    name: displayLastFirst(m),
     record: byStudent.get(m.id) ?? null,
   }));
 

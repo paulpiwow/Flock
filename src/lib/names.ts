@@ -34,6 +34,13 @@ export function displayName(u: Named): string {
     : u.username ?? "Unnamed";
 }
 
+/** "Last, First" for rosters read by last name (attendance). Falls back like displayName. */
+export function displayLastFirst(u: Named): string {
+  return hasRealName(u)
+    ? `${u.lastName!.trim()}, ${u.firstName!.trim()}`
+    : u.username ?? "Unnamed";
+}
+
 /** Last word of a string (for parsing a username like "Ty Jenkins" or "bean"). */
 function lastWord(s: string): string {
   const parts = s.trim().split(/\s+/);

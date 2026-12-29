@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
 import { getAllHallAttendance, getHallGroups } from "@/lib/attendance";
 import { cn } from "@/lib/cn";
-import { byLastName, displayName } from "@/lib/names";
+import { byLastName, displayLastFirst } from "@/lib/names";
 
 export default async function AttendancePage({
   searchParams,
@@ -59,7 +59,7 @@ export default async function AttendancePage({
                 : "bg-absent text-white",
             )}
           >
-            {displayName(s)}
+            {displayLastFirst(s)}
           </li>
         ))}
       </ul>
