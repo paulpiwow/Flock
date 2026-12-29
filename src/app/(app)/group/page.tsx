@@ -50,7 +50,6 @@ export default async function GroupPage() {
       </div>
       <RosterConfirm
         groupId={group.id}
-        weekLabel={`${week.passageRef} · week ${week.index}`}
         roster={items}
         alreadyConfirmed={alreadyConfirmed}
       />

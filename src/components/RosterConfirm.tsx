@@ -19,12 +19,10 @@ const initial: ConfirmState = {};
 
 export function RosterConfirm({
   groupId,
-  weekLabel,
   roster,
   alreadyConfirmed,
 }: {
   groupId: string;
-  weekLabel: string;
   roster: RosterItem[];
   alreadyConfirmed: boolean;
 }) {
@@ -42,8 +40,7 @@ export function RosterConfirm({
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="groupId" value={groupId} />
 
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted">{weekLabel}</p>
+      <div className="flex items-center justify-end">
         <p className="text-sm font-semibold text-flock-700">
           {presentCount}/{roster.length} here
         </p>

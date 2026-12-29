@@ -14,9 +14,6 @@ export default async function PickerPage() {
     <section className="space-y-4">
       <div>
         <h1 className="text-xl font-bold text-flock-800">CGL Picker</h1>
-        <p className="text-sm text-muted">
-          Who prays, who grabs snacks, who shares first?
-        </p>
       </div>
       <Wheel people={cgls} />
     </section>

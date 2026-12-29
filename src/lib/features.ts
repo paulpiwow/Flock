@@ -18,7 +18,7 @@ export const HOME_TILES: Record<Role, FeatureTile[]> = {
     { label: "More", href: "/more", icon: "grid", desc: "Everything else" },
   ],
   LEADER: [
-    { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "send up" },
+    { label: "Prayer Requests", href: "/prayer", icon: "prayer", desc: "Send up" },
     { label: "Attendance", href: "/group", icon: "check-square", desc: "Your guys" },
     { label: "Spiritual Summaries", href: "/care", icon: "heart-handshake", desc: "Log check-ins" },
     { label: "More", href: "/more", icon: "grid", desc: "Everything else" },
