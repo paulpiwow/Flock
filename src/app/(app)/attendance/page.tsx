@@ -17,7 +17,7 @@ export default async function AttendancePage({
 
   // --- RS: all-hall view ---
   const { group: groupId } = await searchParams;
-  const [{ week, attended, absent, total }, groups] = await Promise.all([
+  const [{ attended, absent, total }, groups] = await Promise.all([
     getAllHallAttendance(user, groupId),
     getHallGroups(user),
   ]);
@@ -32,11 +32,6 @@ export default async function AttendancePage({
     <section className="space-y-5">
       <div>
         <h1 className="text-xl font-bold text-flock-800">Attendance</h1>
-        {week && (
-          <p className="text-sm text-muted">
-            {week.passageRef} · {week.semester} · week {week.index}
-          </p>
-        )}
       </div>
 
       {/* Group filter tabs */}
