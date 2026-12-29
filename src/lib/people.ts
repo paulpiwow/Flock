@@ -179,11 +179,36 @@ async function resolveHallGroup(
 /** RS approves a pending signup on their hall — grants access. */
 export async function approveUser(user: ActiveUser, targetId: string) {
   assertAdmin(user);
-  const res = await prisma.user.updateMany({
+  const target = await prisma.user.findFirst({
     where: { id: targetId, hallId: user.hallId, approvedAt: null },
-    data: { approvedAt: new Date() },
+    select: { id: true, role: true, ...NAME_SELECT },
   });
-  if (res.count === 0) throw new Error("Not found or already approved.");
+  if (!target) throw new Error("Not found or already approved.");
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: target.id },
+      data: { approvedAt: new Date() },
+    });
+    // A CGL leads exactly one group. Create it on approval (if they don't have
+    // one yet) so the RS can assign students straight to them — no separate
+    // "make a group" step. The group is named after the CGL.
+    if (target.role === "LEADER") {
+      const existing = await tx.group.findFirst({
+        where: { hallId: user.hallId, leaderId: target.id },
+        select: { id: true },
+      });
+      if (!existing) {
+        await tx.group.create({
+          data: {
+            hallId: user.hallId,
+            name: groupLabel(target),
+            leaderId: target.id,
+          },
+        });
+      }
+    }
+  });
 }
 
 /**

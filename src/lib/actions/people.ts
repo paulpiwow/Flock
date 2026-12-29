@@ -103,6 +103,7 @@ export async function approveUserAction(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   if (id) await approveUser(user, id);
   revalidatePath("/people");
+  revalidatePath("/draft");
 }
 
 export async function removeUserAction(formData: FormData): Promise<void> {

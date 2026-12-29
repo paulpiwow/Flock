@@ -3,7 +3,6 @@ import { requireActiveUser } from "@/lib/auth";
 import { getGroupRoster, getMyLedGroup } from "@/lib/attendance";
 import { groupLabel } from "@/lib/names";
 import { RosterConfirm, type RosterItem } from "@/components/RosterConfirm";
-import { ComingSoon } from "@/components/ComingSoon";
 
 export default async function GroupPage() {
   const user = await requireActiveUser();
@@ -15,10 +14,10 @@ export default async function GroupPage() {
   const led = await getMyLedGroup(user);
   if (!led) {
     return (
-      <ComingSoon
-        title="Attendance"
-        blurb="You're not leading a group yet. Your RS assigns groups in the Community Group Maker."
-      />
+      <section className="space-y-2">
+        <h1 className="text-xl font-bold text-flock-800">Attendance</h1>
+        <p className="text-sm text-muted">No group yet — your RS will set this up.</p>
+      </section>
     );
   }
 
