@@ -24,12 +24,31 @@ async function hallFromCode(code: unknown): Promise<Hall | null> {
  * are made by editing one env var instead of running a script. We only ever
  * upgrade from the list, never demote — removing someone stays deliberate.
  */
-function isRsEmail(email: string): boolean {
-  const allow = (process.env.RS_EMAILS ?? "")
+function emailInList(email: string, raw: string | undefined): boolean {
+  const allow = (raw ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
   return allow.includes(email.trim().toLowerCase());
+}
+
+function isRsEmail(email: string): boolean {
+  return emailInList(email, process.env.RS_EMAILS);
+}
+
+/**
+ * Super-admin allowlist — comma-separated emails in SUPER_ADMIN_EMAILS. A super
+ * admin is an RS who can also create new halls (the in-app "Halls" screen). They
+ * are always treated as ADMIN, so adding an email here provisions an RS too.
+ */
+export function isSuperAdmin(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return emailInList(email, process.env.SUPER_ADMIN_EMAILS);
+}
+
+/** Either allowlist grants RS (ADMIN) rights on login. */
+function shouldBeAdmin(email: string): boolean {
+  return isRsEmail(email) || isSuperAdmin(email);
 }
 
 /**
@@ -54,7 +73,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   });
   if (existing) {
     // Auto-promote allowlisted RS accounts (upgrade only — never demote).
-    if (existing.role !== "ADMIN" && isRsEmail(authUser.email)) {
+    if (existing.role !== "ADMIN" && shouldBeAdmin(authUser.email)) {
       return prisma.user.update({
         where: { id: existing.id },
         data: { role: "ADMIN" },
@@ -78,7 +97,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
         id: authUser.id,
         email: authUser.email,
         username,
-        role: isRsEmail(authUser.email) ? "ADMIN" : "LEADER",
+        role: shouldBeAdmin(authUser.email) ? "ADMIN" : "LEADER",
         hallId: hall?.id ?? null,
       },
       include: { hall: true, group: true },
@@ -121,4 +140,11 @@ export async function requireActiveUser(): Promise<ActiveUser> {
   // are the approvers, so they're exempt from the gate.
   if (user.role !== "ADMIN" && !user.approvedAt) redirect("/pending");
   return user as ActiveUser;
+}
+
+/** Guard for hall-management pages: an active RS whose email is a super admin. */
+export async function requireSuperAdmin(): Promise<ActiveUser> {
+  const user = await requireActiveUser();
+  if (!isSuperAdmin(user.email)) redirect("/home");
+  return user;
 }

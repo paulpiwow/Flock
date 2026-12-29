@@ -4,12 +4,36 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, requireActiveUser } from "@/lib/auth";
-import { setHallCode } from "@/lib/hall";
+import { setHallCode, createHall } from "@/lib/hall";
 import { normalizeCode } from "@/lib/codes";
 
 export type JoinState = { error?: string };
 
 export type SetCodeState = { error?: string; saved?: number; code?: string };
+
+export type CreateHallState = {
+  error?: string;
+  created?: { name: string; code: string };
+};
+
+/** Super admin creates a new hall + its first join code. */
+export async function createHallAction(
+  _prev: CreateHallState,
+  formData: FormData,
+): Promise<CreateHallState> {
+  const user = await requireActiveUser();
+  try {
+    const hall = await createHall(
+      user,
+      String(formData.get("name") ?? ""),
+      String(formData.get("code") ?? ""),
+    );
+    revalidatePath("/halls");
+    return { created: { name: hall.name, code: hall.joinCode ?? "" } };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Couldn't create hall." };
+  }
+}
 
 /** RS sets/rotates their hall's join code (the code new CGLs sign up with). */
 export async function setJoinCodeAction(

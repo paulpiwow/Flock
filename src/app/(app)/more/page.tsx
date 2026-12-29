@@ -1,15 +1,27 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import { requireActiveUser } from "@/lib/auth";
-import { MORE_TILES } from "@/lib/features";
+import { requireActiveUser, isSuperAdmin } from "@/lib/auth";
+import { MORE_TILES, type FeatureTile } from "@/lib/features";
 import { Icon } from "@/components/Icon";
 import type { Role } from "@/lib/roles";
 
 export default async function MorePage() {
   const user = await requireActiveUser();
   const role = user.role as Role;
-  const tiles = MORE_TILES[role];
+
+  // Super admins get an extra "Halls" entry for standing up new halls.
+  const tiles: FeatureTile[] = isSuperAdmin(user.email)
+    ? [
+        ...MORE_TILES[role],
+        {
+          label: "Halls",
+          href: "/halls",
+          icon: "building",
+          desc: "Create & manage halls",
+        },
+      ]
+    : MORE_TILES[role];
 
   // Students have no "More" — bounce them home.
   if (tiles.length === 0) redirect("/home");

@@ -1,6 +1,7 @@
 import {
   Bell,
   BookOpen,
+  Building2,
   Calendar,
   CheckSquare,
   Disc3,
@@ -42,6 +43,7 @@ const ICONS: Record<string, LucideIcon> = {
   bell: Bell,
   key: KeyRound,
   ticket: Ticket,
+  building: Building2,
 };
 
 export function Icon({
