@@ -10,18 +10,23 @@ export default async function MorePage() {
   const user = await requireActiveUser();
   const role = user.role as Role;
 
-  // Super admins get an extra "Halls" entry for standing up new halls.
-  const tiles: FeatureTile[] = isSuperAdmin(user.email)
-    ? [
-        ...MORE_TILES[role],
-        {
-          label: "Halls",
-          href: "/halls",
-          icon: "building",
-          desc: "Create & manage halls",
-        },
-      ]
-    : MORE_TILES[role];
+  // Super admins get an extra "Halls" entry (just above Resources) for standing
+  // up new halls.
+  const base = MORE_TILES[role];
+  let tiles: FeatureTile[] = base;
+  if (isSuperAdmin(user.email)) {
+    const hallsTile: FeatureTile = {
+      label: "Halls",
+      href: "/halls",
+      icon: "building",
+      desc: "Create & manage halls",
+    };
+    const at = base.findIndex((t) => t.href === "/resources");
+    tiles =
+      at === -1
+        ? [...base, hallsTile]
+        : [...base.slice(0, at), hallsTile, ...base.slice(at)];
+  }
 
   // Students have no "More" — bounce them home.
   if (tiles.length === 0) redirect("/home");
